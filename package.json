@@ -9,7 +9,8 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "fix:compiler": "npm install --no-save --force --no-audit --no-fund @astrojs/compiler-binding-wasm32-wasi@0.6.0"
   },
   "dependencies": {
     "@astrojs/mdx": "^8.2.0",

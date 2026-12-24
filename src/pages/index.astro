@@ -1,8 +1,31 @@
 ---
+import { getCollection } from 'astro:content';
 import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
-import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+import PostList from '../components/PostList.astro';
+import SystemDiagram from '../components/SystemDiagram.astro';
+import { SITE_AUTHOR, SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+
+const topics = [
+	{
+		title: 'System design',
+		text: 'How the pieces fit, and why.',
+	},
+	{
+		title: 'Work production stories',
+		text: 'What broke, and what fixed it.',
+	},
+	{
+		title: 'Project stories',
+		text: 'What I built and learned.',
+	},
+];
+
+// Newest first, then keep only the first three.
+const latestPosts = (await getCollection('blog'))
+	.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+	.slice(0, 3);
 ---
 
 <!doctype html>
@@ -13,47 +36,156 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 	<body>
 		<Header />
 		<main>
-			<h1>🧑‍🚀 Hello, Astronaut!</h1>
-			<p>
-				Welcome to the official <a href="https://astro.build/">Astro</a> blog starter template. This
-				template serves as a lightweight, minimally-styled starting point for anyone looking to
-				build a personal website, blog, or portfolio with Astro.
-			</p>
-			<p>
-				This template comes with a few integrations already configured in your{' '}
-				<code>astro.config.mjs</code> file. You can customize your setup with{' '}
-				<a href="https://astro.build/integrations">Astro Integrations</a> to add tools like
-				Tailwind, React, or Vue to your project.
-			</p>
-			<p>Here are a few ideas on how to get started with the template:</p>
-			<ul>
-				<li>
-					Edit this page in <code>src/pages/index.astro</code>
-				</li>
-				<li>
-					Edit the site header items in <code>src/components/Header.astro</code>
-				</li>
-				<li>
-					Add your name to the footer in <code>src/components/Footer.astro</code>
-				</li>
-				<li>
-					Check out the included blog posts in <code>src/content/blog/</code>
-				</li>
-				<li>
-					Customize the blog post page layout in <code>src/layouts/BlogPost.astro</code>
-				</li>
-			</ul>
-			<p>
-				Have fun! If you get stuck, remember to{' '}
-				<a href="https://docs.astro.build/">read the docs</a> or{' '}
-				<a href="https://astro.build/chat">join us on Discord</a> to ask questions.
-			</p>
-			<p>
-				Looking for a blog template with a bit more personality? Check out{' '}
-				<a href="https://github.com/Charca/astro-blog-template">astro-blog-template</a> by{' '}
-				<a href="https://twitter.com/Charca">Maxi Ferreira</a>.
-			</p>
+			<section class="hero">
+				<div>
+					<h1>I build systems, break them, and write down why.</h1>
+					<p class="intro">
+						I'm {SITE_AUTHOR}. These are my notes on system design and production problems.
+					</p>
+					<div class="actions">
+						<a class="button" href="/blog/">Read the blog</a>
+						<a href="/about/">About me</a>
+					</div>
+				</div>
+				<SystemDiagram />
+			</section>
+
+			<section>
+				<h2>What I write about</h2>
+				<ul class="topics">
+					{topics.map((topic) => (
+						<li>
+							<h3>{topic.title}</h3>
+							<p>{topic.text}</p>
+						</li>
+					))}
+				</ul>
+			</section>
+
+			<section>
+				<div class="section-head">
+					<h2>Latest posts</h2>
+					{latestPosts.length > 0 && <a href="/blog/">All posts</a>}
+				</div>
+				<PostList posts={latestPosts} />
+			</section>
 		</main>
 		<Footer />
 	</body>
 </html>
+
+<style>
+	main {
+		width: 1040px;
+	}
+	section {
+		margin-bottom: clamp(5rem, 10vw, 8rem);
+	}
+	.hero {
+		display: grid;
+		gap: 4rem;
+		padding-top: clamp(2rem, 6vw, 5rem);
+	}
+	h1 {
+		margin-bottom: 1.5rem;
+		font-size: clamp(2.4rem, 5.5vw, 4rem);
+		line-height: 1.05;
+		letter-spacing: -0.03em;
+		text-wrap: balance;
+	}
+	h2 {
+		margin-bottom: 1.5rem;
+		font-size: 1.5rem;
+		letter-spacing: -0.01em;
+	}
+	h3 {
+		margin-bottom: 0.35rem;
+		font-size: 1.1rem;
+	}
+	.intro {
+		max-width: 28em;
+		margin: 0 0 2.25rem;
+		color: rgb(var(--gray-text));
+		line-height: 1.6;
+	}
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 1.5rem;
+	}
+	.actions a,
+	.section-head a {
+		text-decoration: none;
+	}
+	.actions a:not(.button):hover,
+	.section-head a:hover {
+		text-decoration: underline;
+	}
+	.button {
+		padding: 0.6rem 1.4rem;
+		border-radius: 999px;
+		background: var(--accent);
+		color: white;
+	}
+	.button:hover {
+		background: var(--accent-dark);
+		color: white;
+	}
+	ul {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	/* Soft coloured panel behind the cards, which gives the glass something to blur. */
+	.topics {
+		display: grid;
+		gap: 1rem;
+		padding: clamp(1rem, 3vw, 2rem);
+		border-radius: 28px;
+		background:
+			radial-gradient(circle at 15% 10%, #99f6e4 0, transparent 45%),
+			radial-gradient(circle at 85% 90%, #bae6fd 0, transparent 50%),
+			#d5f3f0;
+	}
+	/* Glass cards: see-through white, with whatever is behind them blurred. */
+	.topics li {
+		padding: 1.5rem;
+		border: 1px solid rgba(255, 255, 255, 0.9);
+		border-radius: 18px;
+		/* The diagonal gradient is the "mirror" reflection. */
+		background: linear-gradient(
+			135deg,
+			rgba(255, 255, 255, 0.85) 0%,
+			rgba(255, 255, 255, 0.4) 50%,
+			rgba(255, 255, 255, 0.65) 100%
+		);
+		-webkit-backdrop-filter: blur(10px);
+		backdrop-filter: blur(10px);
+		box-shadow: 0 8px 24px rgba(15, 118, 110, 0.1);
+	}
+	.topics p {
+		margin: 0;
+		font-size: 0.9em;
+		line-height: 1.5;
+	}
+	.section-head {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 1rem;
+	}
+	@media (min-width: 720px) {
+		.topics {
+			grid-template-columns: repeat(3, 1fr);
+		}
+	}
+	/* Wide screens: text on the left, diagram on the right. */
+	@media (min-width: 900px) {
+		.hero {
+			grid-template-columns: 1.2fr 1fr;
+			align-items: center;
+			gap: 5rem;
+		}
+	}
+</style>

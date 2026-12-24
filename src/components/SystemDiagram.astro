@@ -1,0 +1,183 @@
+---
+// Positions use the same 500 x 400 coordinate space as the SVG below.
+const WIDTH = 500;
+const HEIGHT = 400;
+
+const nodes = [
+	{ name: 'Client', x: 130, y: 45, note: 'Sends a request and expects a quick answer.' },
+	{ name: 'API', x: 130, y: 200, note: 'Decides what must happen now and what can wait.' },
+	{ name: 'Queue', x: 370, y: 200, note: 'Holds slow work so the user does not have to wait.' },
+	{ name: 'Cache', x: 130, y: 355, note: 'Fast, until the data goes stale.' },
+	{ name: 'Worker', x: 370, y: 355, note: 'Does the slow work, and retries when it fails.' },
+];
+
+// Each link starts at (x, y) and travels dx across and dy down.
+// `delay` makes the dots move in the order a request would.
+const links = [
+	{ x: 130, y: 75, dx: 0, dy: 87, delay: 0 }, // Client to API
+	{ x: 130, y: 230, dx: 0, dy: 87, delay: 1 }, // API to Cache
+	{ x: 205, y: 200, dx: 82, dy: 0, delay: 1 }, // API to Queue
+	{ x: 370, y: 230, dx: 0, dy: 87, delay: 2 }, // Queue to Worker
+];
+
+const defaultNote = 'Select a box to see what it does.';
+---
+
+<div class="diagram" role="group" aria-label="Example system: a client calls an API, which uses a cache and sends slow work through a queue to a worker">
+	<div class="canvas">
+		<svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} aria-hidden="true">
+			<defs>
+				<marker id="arrow" viewBox="0 0 8 8" refX="1" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+					<path d="M0 0 L8 4 L0 8 Z"></path>
+				</marker>
+			</defs>
+			{links.map(({ x, y, dx, dy }) => (
+				<line x1={x} y1={y} x2={x + dx} y2={y + dy} marker-end="url(#arrow)" />
+			))}
+			{links.map(({ x, y, dx, dy, delay }) => (
+				<circle cx={x} cy={y} r="6" style={`--dx: ${dx}px; --dy: ${dy}px; --delay: ${delay}s`} />
+			))}
+		</svg>
+		{nodes.map(({ name, x, y, note }) => (
+			<button
+				type="button"
+				class="node"
+				data-note={note}
+				style={`left: ${(x / WIDTH) * 100}%; top: ${(y / HEIGHT) * 100}%`}
+			>
+				{name}
+			</button>
+		))}
+	</div>
+	<div class="caption">
+		<p aria-live="polite">{defaultNote}</p>
+		<button type="button" class="toggle">Pause</button>
+	</div>
+</div>
+
+<script>
+	const diagram = document.querySelector<HTMLElement>('.diagram');
+	const caption = diagram?.querySelector('.caption p');
+	const toggle = diagram?.querySelector('.toggle');
+
+	diagram?.querySelectorAll<HTMLButtonElement>('.node').forEach((node) => {
+		const showNote = () => {
+			if (caption) caption.textContent = `${node.textContent?.trim()}: ${node.dataset.note}`;
+		};
+		// Mouse, keyboard and touch
+		node.addEventListener('pointerenter', showNote);
+		node.addEventListener('focus', showNote);
+		node.addEventListener('click', showNote);
+	});
+
+	toggle?.addEventListener('click', () => {
+		const paused = diagram?.classList.toggle('paused');
+		toggle.textContent = paused ? 'Play' : 'Pause';
+	});
+</script>
+
+<style>
+	.diagram {
+		width: 100%;
+		max-width: 480px;
+	}
+	.canvas {
+		position: relative;
+		aspect-ratio: 5 / 4;
+	}
+	svg {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+	}
+	line {
+		stroke: #a9b8bd;
+		stroke-width: 1.5;
+	}
+	marker path {
+		fill: #a9b8bd;
+	}
+	circle {
+		fill: var(--accent);
+		opacity: 0;
+		animation: travel 4s linear var(--delay) infinite;
+	}
+	.paused circle {
+		animation-play-state: paused;
+	}
+	.node {
+		position: absolute;
+		width: 30%;
+		height: 15%;
+		padding: 0;
+		transform: translate(-50%, -50%);
+		border: 1px solid #c3d0d3;
+		border-radius: 12px;
+		background: white;
+		color: rgb(var(--black));
+		font: inherit;
+		font-size: 0.85em;
+		cursor: pointer;
+		transition:
+			background 0.15s,
+			border-color 0.15s,
+			color 0.15s;
+	}
+	.node:hover,
+	.node:focus-visible {
+		border-color: var(--accent);
+		background: var(--accent);
+		color: white;
+	}
+	button:focus-visible {
+		outline: 3px solid var(--accent);
+		outline-offset: 3px;
+	}
+	.caption {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 1rem;
+		/* Room for two lines, so the page does not jump when the note changes. */
+		min-height: 3.4em;
+		margin-top: 1rem;
+		font-size: 0.85em;
+	}
+	.caption p {
+		margin: 0;
+	}
+	.toggle {
+		padding: 0.2em 0.6em;
+		border: 0;
+		background: none;
+		color: var(--accent);
+		font: inherit;
+		text-decoration: underline;
+		cursor: pointer;
+	}
+	/* Each dot moves for the first quarter of the loop, then waits, hidden. */
+	@keyframes travel {
+		0% {
+			opacity: 0;
+			transform: translate(0, 0);
+		}
+		3%,
+		22% {
+			opacity: 1;
+		}
+		25%,
+		100% {
+			opacity: 0;
+			transform: translate(var(--dx), var(--dy));
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		circle {
+			animation: none;
+		}
+		.toggle {
+			display: none;
+		}
+	}
+</style>

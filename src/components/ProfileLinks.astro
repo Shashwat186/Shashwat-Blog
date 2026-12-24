@@ -1,0 +1,28 @@
+---
+import { PROFILE_LINKS } from '../consts';
+---
+
+<ul>
+	{PROFILE_LINKS.map(({ label, href }) => (
+		<li>
+			<a href={href}>{label}</a>
+		</li>
+	))}
+</ul>
+
+<style>
+	ul {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem 1.5rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	a {
+		text-decoration: none;
+	}
+	a:hover {
+		text-decoration: underline;
+	}
+</style>
