@@ -1,0 +1,95 @@
+---
+// Shared by the Blog page (all posts) and each tag page (matching posts only).
+import BaseHead from '../components/BaseHead.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import PostList from '../components/PostList.astro';
+import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+import { countTags, getPosts } from '../utils/posts';
+
+interface Props {
+	currentTag?: string;
+}
+
+const { currentTag } = Astro.props;
+
+const allPosts = await getPosts();
+const tags = countTags(allPosts);
+const posts = currentTag
+	? allPosts.filter((post) => post.data.tags.includes(currentTag))
+	: allPosts;
+
+const title = currentTag ? `Posts tagged ${currentTag}` : 'Blog';
+const description = currentTag ? `Posts by ${SITE_TITLE} about ${currentTag}.` : SITE_DESCRIPTION;
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<BaseHead title={`${title} | ${SITE_TITLE}`} description={description} />
+	</head>
+	<body>
+		<Header />
+		<main>
+			<h1>{title}</h1>
+			<p class="intro">System design, production stories from work, and projects.</p>
+			{tags.length > 0 && (
+				<nav class="filters" aria-label="Filter posts by tag">
+					<a href="/blog/" aria-current={currentTag ? undefined : 'page'}>
+						All <span>{allPosts.length}</span>
+					</a>
+					{tags.map(({ tag, count }) => (
+						<a href={`/blog/tags/${tag}/`} aria-current={tag === currentTag ? 'page' : undefined}>
+							{tag} <span>{count}</span>
+						</a>
+					))}
+				</nav>
+			)}
+			<PostList posts={posts} showTags />
+		</main>
+		<Footer />
+	</body>
+</html>
+
+<style>
+	main {
+		padding-top: clamp(2rem, 6vw, 5rem);
+		padding-bottom: 6rem;
+	}
+	h1 {
+		margin-bottom: 1rem;
+		font-size: clamp(2.2rem, 5vw, 3.25rem);
+		letter-spacing: -0.03em;
+		text-wrap: balance;
+	}
+	.intro {
+		margin: 0 0 2rem;
+		color: rgb(var(--gray-text));
+	}
+	.filters {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		margin-bottom: 2.5rem;
+		font-size: 0.8em;
+	}
+	.filters a {
+		padding: 0.25rem 0.8rem;
+		border: 1px solid #c3d0d3;
+		border-radius: 999px;
+		color: rgb(var(--gray-dark));
+		text-decoration: none;
+	}
+	.filters a:hover {
+		border-color: var(--accent);
+		color: var(--accent);
+	}
+	.filters a[aria-current] {
+		border-color: var(--accent);
+		background: var(--accent);
+		color: white;
+	}
+	.filters span {
+		margin-left: 0.25em;
+	}
+</style>

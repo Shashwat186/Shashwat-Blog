@@ -5,10 +5,11 @@ import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import FormattedDate from '../components/FormattedDate.astro';
 import Header from '../components/Header.astro';
+import TagLinks from '../components/TagLinks.astro';
 
 type Props = CollectionEntry<'blog'>['data'];
 
-const { title, description, pubDate, updatedDate, heroImage } = Astro.props;
+const { title, description, pubDate, updatedDate, heroImage, tags } = Astro.props;
 ---
 
 <html lang="en">
@@ -49,6 +50,12 @@ const { title, description, pubDate, updatedDate, heroImage } = Astro.props;
 				margin-bottom: 0.5em;
 				color: rgb(var(--gray));
 			}
+			.tags {
+				display: flex;
+				justify-content: center;
+				margin-bottom: 1.5rem;
+				line-height: 1.6;
+			}
 			.last-updated-on {
 				font-style: italic;
 			}
@@ -73,6 +80,9 @@ const { title, description, pubDate, updatedDate, heroImage } = Astro.props;
 							)}
 						</div>
 						<h1>{title}</h1>
+						<div class="tags">
+							<TagLinks tags={tags} />
+						</div>
 						<hr />
 					</div>
 					<slot />

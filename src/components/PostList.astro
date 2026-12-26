@@ -1,12 +1,14 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import FormattedDate from './FormattedDate.astro';
+import TagLinks from './TagLinks.astro';
 
 interface Props {
 	posts: CollectionEntry<'blog'>[];
+	showTags?: boolean;
 }
 
-const { posts } = Astro.props;
+const { posts, showTags = false } = Astro.props;
 ---
 
 {posts.length === 0 ? (
@@ -19,6 +21,7 @@ const { posts } = Astro.props;
 					<span>{post.data.title}</span>
 					<span class="date"><FormattedDate date={post.data.pubDate} /></span>
 				</a>
+				{showTags && <TagLinks tags={post.data.tags} />}
 			</li>
 		))}
 	</ul>
@@ -30,19 +33,21 @@ const { posts } = Astro.props;
 		padding: 0;
 		list-style: none;
 	}
-	/* The whole row is one link: title on the left, date on the right. */
-	a {
+	li {
+		padding: 1.1rem 0;
+		border-top: 1px solid rgb(var(--gray-light));
+	}
+	/* Title on the left, date on the right, all one link. */
+	li > a {
 		display: flex;
 		align-items: baseline;
 		justify-content: space-between;
 		gap: 1.5rem;
-		padding: 1.1rem 0;
-		border-top: 1px solid rgb(var(--gray-light));
 		color: rgb(var(--black));
 		text-decoration: none;
 		transition: color 0.15s;
 	}
-	a:hover {
+	li > a:hover {
 		color: var(--accent);
 	}
 	.date {

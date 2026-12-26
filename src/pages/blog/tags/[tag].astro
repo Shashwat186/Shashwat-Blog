@@ -1,0 +1,13 @@
+---
+import BlogList from '../../../layouts/BlogList.astro';
+import { countTags, getPosts } from '../../../utils/posts';
+
+// Creates one page for every tag in use.
+export async function getStaticPaths() {
+	return countTags(await getPosts()).map(({ tag }) => ({ params: { tag } }));
+}
+
+const { tag } = Astro.params;
+---
+
+<BlogList currentTag={tag} />

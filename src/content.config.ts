@@ -1,6 +1,7 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { toTag } from './utils/tags';
 
 const blog = defineCollection({
 	// Load Markdown and MDX files in the `src/content/blog/` directory.
@@ -14,6 +15,11 @@ const blog = defineCollection({
 			pubDate: z.coerce.date(),
 			updatedDate: z.coerce.date().optional(),
 			heroImage: z.optional(image()),
+			// Optional. Any words you like; duplicates are removed.
+			tags: z
+				.array(z.string().transform(toTag).refine(Boolean, 'Tags need at least one letter or number'))
+				.default([])
+				.transform((tags) => [...new Set(tags)]),
 		}),
 });
 
