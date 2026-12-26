@@ -3,46 +3,85 @@ import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import ProfileLinks from '../components/ProfileLinks.astro';
+import ResumeSection from '../components/ResumeSection.astro';
 import { SITE_AUTHOR, SITE_TITLE } from '../consts';
 
 const experience = [
 	{
-		title: 'Java Developer, Genpact',
+		title: 'Java Developer',
+		place: 'Genpact, Bangalore',
 		period: 'Feb 2025 – Present',
-		text: 'I build and maintain a business-critical order management system in financial services. My work covers Java and Spring Boot services, messaging, production incidents, testing and CI/CD.',
+		points: [
+			'Develop and maintain a business-critical order management system in financial services, where every message must be handled exactly once and in order.',
+			'Delivered two new order workflows end to end, across a C# frontend, a Spring Boot server and a Java service layer.',
+			'Raised unit test coverage of the Java server from 7% to 78% and added test reporting to every CI build.',
+			'Lead root cause analysis on production incidents, tracing issues through Datadog logs and shipping preventive fixes.',
+			'Migrated projects from Java 8 to Java 21, and moved GitLab pipelines to GitHub Actions with secrets in HashiCorp Vault.',
+			'Maintain Python automation that generates files, distributes them to AWS S3 and sends notifications.',
+		],
 	},
 	{
-		title: 'Full Stack Developer Intern, Blockstash (C3I Hub, IIT Kanpur)',
+		title: 'Full Stack Developer Intern',
+		place: 'Blockstash, C3I Hub, IIT Kanpur',
 		period: 'Sep 2024 – Nov 2024',
-		text: 'I built a secure chat application with the MERN stack, including dashboards, APIs and user authentication.',
+		points: [
+			'Built a secure chat application with the MERN stack for law enforcement agencies and cryptocurrency exchanges.',
+			'Developed dashboards and APIs for request management, real-time chat and user authentication.',
+			'Used web scraping and token decoding to analyse cryptocurrency transactions.',
+		],
 	},
 ];
 
 const projects = [
 	{
 		title: 'FlySmart',
+		place: 'Java, Spring Boot, MySQL, JSP',
 		period: 'Apr 2025 – Jun 2025',
-		text: 'A flight management and booking system with separate access for owners, managers and customers. Built with Java, Spring Boot, MySQL and JSP.',
+		points: [
+			'Built a flight management and booking system with role-based access for owners, managers and customers.',
+			'Created separate dashboards for managers and owners, and a booking interface for customers.',
+		],
 	},
 	{
 		title: 'E-Garage',
+		place: 'Machine learning, HTML, CSS',
 		period: 'Jun 2023 – Jun 2024',
-		text: 'An automobile platform with three machine learning models: car price, maintenance and fuel efficiency.',
+		points: [
+			'Developed an automobile platform with three models: car price, maintenance and fuel efficiency.',
+			'Used explainable AI to show why a car is likely to need maintenance.',
+		],
+	},
+];
+
+const skills = [
+	{ group: 'Languages', items: 'Java, SQL, Python, C#' },
+	{ group: 'Backend', items: 'Spring Boot, Spring MVC, JAX-RS, REST APIs, IBM MQ, Okta' },
+	{ group: 'Frontend', items: 'React, React Native, HTML, CSS, JSP' },
+	{ group: 'Data and cloud', items: 'MySQL, Flyway, AWS S3, Firebase' },
+	{ group: 'DevOps', items: 'GitHub Actions, GitLab CI, HashiCorp Vault, Datadog, Maven, AutoSys' },
+];
+
+const research = [
+	{
+		title: 'Android app for organ donation awareness',
+		place: 'Indian Journal of Community Health, Vol. 35, No. 3',
+		period: '2023',
+		points: [
+			'Built the app in a team of three for Government Medical College, Pali. It was used to register around 300 volunteers.',
+		],
+		link: {
+			label: 'Read the paper',
+			href: 'https://www.iapsmupuk.org/journal/index.php/IJCH/article/view/2536',
+		},
 	},
 ];
 
 const education = [
 	{
 		title: 'B.Tech in Computer Science',
+		place: 'Jaypee Institute of Information Technology, Noida',
 		period: '2020 – 2024',
-		text: 'Jaypee Institute of Information Technology, Noida',
 	},
-];
-
-const sections = [
-	{ heading: 'Experience', items: experience },
-	{ heading: 'Projects', items: projects },
-	{ heading: 'Education', items: education },
 ];
 ---
 
@@ -51,31 +90,35 @@ const sections = [
 	<head>
 		<BaseHead
 			title={`About | ${SITE_TITLE}`}
-			description={`${SITE_AUTHOR} is a full-stack engineer who works mainly on backend systems.`}
+			description={`Experience, projects and skills of ${SITE_AUTHOR}, a full-stack engineer who works mainly on backend systems.`}
 		/>
 	</head>
 	<body>
 		<Header />
 		<main>
-			<h1>About me</h1>
-			<p class="intro">
-				I'm {SITE_AUTHOR}, a full-stack engineer who works mainly on enterprise backend systems,
-				cloud integrations and developer tooling.
-			</p>
-			<ProfileLinks />
+			<div class="top">
+				<h1>{SITE_AUTHOR}</h1>
+				<p class="summary">
+					Full-stack engineer specialising in enterprise backend systems, cloud integrations and
+					developer tooling.
+				</p>
+				<ProfileLinks />
+			</div>
 
-			{sections.map(({ heading, items }) => (
-				<section>
-					<h2>{heading}</h2>
-					{items.map(({ title, period, text }) => (
-						<article>
-							<h3>{title}</h3>
-							<p class="period">{period}</p>
-							<p>{text}</p>
-						</article>
+			<ResumeSection heading="Experience" entries={experience} />
+			<ResumeSection heading="Projects" entries={projects} />
+			<ResumeSection heading="Skills">
+				<dl>
+					{skills.map(({ group, items }) => (
+						<div>
+							<dt>{group}</dt>
+							<dd>{items}</dd>
+						</div>
 					))}
-				</section>
-			))}
+				</dl>
+			</ResumeSection>
+			<ResumeSection heading="Research" entries={research} />
+			<ResumeSection heading="Education" entries={education} />
 		</main>
 		<Footer />
 	</body>
@@ -83,40 +126,41 @@ const sections = [
 
 <style>
 	main {
-		padding-top: clamp(2rem, 6vw, 5rem);
+		width: 1040px;
+		padding-top: clamp(2rem, 5vw, 4rem);
+		font-size: 0.9em;
+		line-height: 1.6;
+	}
+	.top {
+		margin-bottom: 3rem;
 	}
 	h1 {
-		margin-bottom: 1.5rem;
-		font-size: clamp(2.4rem, 5.5vw, 3.5rem);
+		margin-bottom: 0.75rem;
+		font-size: clamp(2.2rem, 5vw, 3.25rem);
 		letter-spacing: -0.03em;
 	}
-	h2 {
-		margin-bottom: 1.25rem;
-		font-size: 1.5rem;
-	}
-	h3 {
-		margin: 0;
-		font-size: 1.1rem;
-	}
-	.intro {
-		margin: 0 0 1.5rem;
-		font-size: 1.15em;
-		line-height: 1.6;
-	}
-	section {
-		margin-top: 4rem;
-	}
-	article {
-		padding: 1.25rem 0;
-		border-top: 1px solid rgb(var(--gray-light));
-	}
-	article p {
-		margin: 0.5rem 0 0;
-		line-height: 1.6;
-	}
-	article .period {
-		margin: 0.25rem 0 0;
+	.summary {
+		max-width: 36em;
+		margin: 0 0 1.25rem;
 		color: rgb(var(--gray-text));
-		font-size: 0.85em;
+		font-size: 1.15em;
+	}
+	dl,
+	dd {
+		margin: 0;
+	}
+	dl {
+		display: grid;
+		gap: 0.75rem;
+	}
+	dt {
+		color: rgb(var(--black));
+		font-weight: 700;
+	}
+	@media (min-width: 720px) {
+		dl div {
+			display: grid;
+			grid-template-columns: 150px 1fr;
+		}
 	}
 </style>

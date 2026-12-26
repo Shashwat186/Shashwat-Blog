@@ -1,0 +1,78 @@
+---
+interface Props {
+	text: string;
+}
+
+const { text } = Astro.props;
+
+const START = 300; // wait before typing begins (ms)
+const SPEED = 55; // time per letter (ms)
+const COMMA_PAUSE = 300; // extra pause after a comma (ms)
+
+// Work out when each letter appears, and how long the cursor stays beside it.
+let time = START;
+const letters = [...text].map((letter) => {
+	const delay = time;
+	const hold = SPEED + (letter === ',' ? COMMA_PAUSE : 0);
+	time += hold;
+	return { letter, style: `--delay: ${delay}ms; --hold: ${hold}ms` };
+});
+---
+
+<span class="sr-only">{text}</span>
+<span class="typed" aria-hidden="true">{letters.map(({ letter, style }) => <span class="letter" style={style}>{letter}</span>)}</span>
+
+<style>
+	/* Hidden letters still take up space, so the page does not move while typing. */
+	.letter {
+		position: relative;
+		animation: appear 1ms var(--delay) backwards;
+	}
+	/* The cursor: each letter shows it briefly, then the next letter takes over. */
+	.letter::after {
+		content: '';
+		position: absolute;
+		top: 0.12em;
+		right: -0.08em;
+		width: 0.06em;
+		height: 0.95em;
+		background: var(--accent);
+		opacity: 0;
+		animation: cursor var(--hold) var(--delay);
+	}
+	/* After the last letter, the cursor blinks four times and disappears. */
+	.letter:last-child::after {
+		animation: blink 0.8s var(--delay) 4;
+	}
+	@keyframes appear {
+		from {
+			visibility: hidden;
+		}
+		to {
+			visibility: visible;
+		}
+	}
+	@keyframes cursor {
+		from,
+		to {
+			opacity: 1;
+		}
+	}
+	@keyframes blink {
+		0%,
+		50% {
+			opacity: 1;
+		}
+		51%,
+		100% {
+			opacity: 0;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.letter,
+		.letter::after,
+		.letter:last-child::after {
+			animation: none;
+		}
+	}
+</style>

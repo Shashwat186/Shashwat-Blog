@@ -1,0 +1,97 @@
+---
+interface Entry {
+	title: string;
+	place?: string;
+	period: string;
+	points?: string[];
+	link?: { label: string; href: string };
+}
+
+interface Props {
+	heading: string;
+	entries?: Entry[];
+}
+
+const { heading, entries = [] } = Astro.props;
+---
+
+<section>
+	<h2>{heading}</h2>
+	<div class="content">
+		{entries.map(({ title, place, period, points, link }) => (
+			<article>
+				<div class="entry-head">
+					<h3>{title}</h3>
+					<span class="period">{period}</span>
+				</div>
+				{place && <p class="place">{place}</p>}
+				{points && (
+					<ul>
+						{points.map((point) => (
+							<li>{point}</li>
+						))}
+					</ul>
+				)}
+				{link && <a href={link.href}>{link.label}</a>}
+			</article>
+		))}
+		<slot />
+	</div>
+</section>
+
+<style>
+	section {
+		display: grid;
+		gap: 1.25rem;
+		padding: 2rem 0;
+		border-top: 1px solid rgb(var(--gray-light));
+	}
+	h2 {
+		margin: 0;
+		color: var(--accent);
+		font-size: 1.15rem;
+	}
+	.content {
+		display: grid;
+		gap: 2rem;
+	}
+	/* Job title on the left, dates on the right. */
+	.entry-head {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 0 1.5rem;
+	}
+	h3 {
+		margin: 0;
+		font-size: 1.15rem;
+	}
+	.period,
+	.place {
+		color: rgb(var(--gray-text));
+	}
+	.period {
+		font-size: 0.9em;
+	}
+	.place {
+		margin: 0;
+	}
+	ul {
+		margin: 0.6rem 0 0;
+		padding-left: 1.2em;
+	}
+	li {
+		margin-bottom: 0.35rem;
+	}
+	li::marker {
+		color: var(--accent);
+	}
+	@media (min-width: 720px) {
+		/* Section name in a narrow left column, details on the right. */
+		section {
+			grid-template-columns: 180px 1fr;
+			gap: 2rem;
+		}
+	}
+</style>

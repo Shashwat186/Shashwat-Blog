@@ -5,6 +5,7 @@ import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import PostList from '../components/PostList.astro';
 import SystemDiagram from '../components/SystemDiagram.astro';
+import TypedText from '../components/TypedText.astro';
 import { SITE_AUTHOR, SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 
 const topics = [
@@ -38,7 +39,7 @@ const latestPosts = (await getCollection('blog'))
 		<main>
 			<section class="hero">
 				<div>
-					<h1>I build systems, break them, and write down why.</h1>
+					<h1><TypedText text="I build systems, break them, and write down why." /></h1>
 					<p class="intro">
 						I'm {SITE_AUTHOR}. These are my notes on system design and production problems.
 					</p>
